@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  etl-pipeline:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: data-etl-pipeline
+
+    # Mount volumes for persistent data
+    volumes:
+      - ./data:/app/data
+      - ./databases:/app/databases
+      - ./logs:/app/logs
+
+    # Environment variables
+    environment:
+      - DB_PATH=/app/databases/etl_pipeline.db
+      - INPUT_CSV=/app/data/input.csv
+      - LOG_LEVEL=INFO
+      - PYTHONUNBUFFERED=1
+
+    # Command arguments
+    command: python main.py --input /app/data/input.csv --db /app/databases/etl_pipeline.db
+
+    # Allow interactive terminal
+    stdin_open: true
+    tty: true
+
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 2G
+        reservations:
+          cpus: '1'
+          memory: 512M
